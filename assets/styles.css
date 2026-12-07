@@ -197,11 +197,6 @@ html{background:#03070e}.apx.orbit{background:#03070e}.apx header{background:#03
 .apx #jakub{background:linear-gradient(114deg,#101d30,#040913 72%)}.apx .aboutArt{border-radius:20px}
 .apx .story{background:radial-gradient(ellipse at 84% 10%,#183153 0,transparent 52%),linear-gradient(140deg,#080f1b,#10121e);position:relative}
 .apx .story .micro{color:#b9defe}.apx .story h2{max-width:19ch;margin-bottom:22px}.apx .story .setup{max-width:60ch}
-.apx .chapters{display:grid;grid-template-columns:repeat(3,1fr);margin:36px 0 30px;gap:4px}
-.apx .chapters button{border-top:2px solid #7a8fad55;text-align:left;position:relative;padding:18px 12px 12px 0;color:#c0cde1}
-.apx .chapters button[aria-pressed=true]{color:var(--ice);border-color:var(--ice)}
-.apx .chapters button:before{content:"";position:absolute;top:-6px;left:0;background:#657892;border:2px solid #10192a;border-radius:50%;width:7px;height:7px}
-.apx .chapters button[aria-pressed=true]:before{background:var(--ice);box-shadow:0 0 15px var(--ice)}
 .apx #conversation{display:grid;grid-template-columns:1fr 1fr;gap:24px 5%;min-height:184px}.apx #conversation article{border:0;padding:0}
 .apx #conversation article small{color:#9bceff;display:block;margin-bottom:12px}
 .apx #conversation article+article small{color:#ffc593}

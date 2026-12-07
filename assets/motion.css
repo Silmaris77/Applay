@@ -136,6 +136,10 @@
 
 .apx .chapters {
   position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
   gap: 0;
   border-top: 1px solid #6c86a869;
 }
@@ -154,11 +158,18 @@
   transition: transform .48s cubic-bezier(.22, 1, .36, 1);
 }
 
-.apx .chapters button, .apx .chapters button[aria-pressed=true] {
-  border-top: 0;
-  min-height: 48px;
+.apx .chapters li {
+  position: relative;
+  padding-block: 12px;
   padding-inline-end: 8px;
+  color: #b7c8df;
 }
+.apx .chapters li[aria-current="step"] { color: var(--ice); font-weight: 650; }
+.apx .chapters li::before {
+  content: ""; position: absolute; top: -4px; left: 0;
+  width: 7px; height: 7px; border-radius: 50%; background: #657892;
+}
+.apx .chapters li[aria-current="step"]::before { background: var(--ice); }
 
 .apx #conversation article {
   padding: clamp(15px, 2.4cqw, 29px);
@@ -188,7 +199,7 @@
   .apx .story.is-visible .story-stars span {
     animation: applay-twinkle var(--star-period) ease-in-out var(--star-delay) infinite alternate;
   }
-  .apx .story.is-visible .chapters button[aria-pressed=true]::before {
+  .apx .story.is-visible .chapters li[aria-current="step"]::before {
     animation: applay-led 2.8s ease-in-out infinite;
   }
   .apx .orbit-art.is-seen span { animation: applay-orbit 1.75s cubic-bezier(.2, .7, .35, 1) both; }
@@ -210,7 +221,6 @@
 }
 
 .apx .story [hidden] { display: none; }
-.apx .chapters button:disabled { opacity: .48; cursor: default; }
 .apx .story-signal {
   margin: 0 0 22px;
   padding: 10px 12px 14px;

@@ -6,7 +6,13 @@
   const t=(p,e)=>en?e:p;
   try{en=+(localStorage.getItem('applay.lang')==='en');let a=localStorage.getItem('applay.look');if(['0','1','2'].includes(a))theme=+a}catch{}
   all('[data-en]').forEach(n=>n.dataset.pl=n.innerHTML);
-  all('.looks img,[data-pic]').forEach((n,i)=>n.src=all('.plate img')[n.dataset.pic??i].src);
+  const themeImages = all('.plate img');
+  all('[data-visual]').forEach(button => {
+    button.querySelector('img').src = themeImages[Number(button.dataset.visual)].src;
+  });
+  all('[data-pic]').forEach(image => {
+    image.src = themeImages[Number(image.dataset.pic)].src;
+  });
   all('a[href^="https"]').forEach(n=>{n.target='_blank';n.rel='noopener noreferrer'});
   function applyTheme() {
   app.dataset.look=theme;app.style.setProperty('--ice',['#abd9ff','#ffca99','#82e2ff'][theme]);
@@ -18,6 +24,9 @@
   document.documentElement.lang=en?'en':'pl';app.lang=document.documentElement.lang;
   $('header nav').setAttribute('aria-label', t('Menu główne', 'Main navigation'));
   all('[data-en]').forEach(n=>n.innerHTML=en?n.dataset.en:n.dataset.pl);
+  const themeTrigger = menu.querySelector('summary');
+  themeTrigger.title = t('Zmień wygląd strony', 'Change site appearance');
+  themeTrigger.setAttribute('aria-label', themeTrigger.title);
   $('#language').textContent=en?'PL':'EN';story();$('.close').ariaLabel=t('Zamknij','Close');
   $('[data-card-close]').ariaLabel=t('Zamknij kartę','Close notes');
   try{localStorage.setItem('applay.lang',en?'en':'pl')}catch{}
@@ -25,11 +34,9 @@
   let chapter = 0;
   let storyChoice = null;
   const conversation = $('#conversation');
-  const storySection = $('#dzien87');
-  const rewind = $('#rewind');
   const storyMotion = matchMedia('(prefers-reduced-motion: no-preference)');
-  const storyClock = $('.story-clock');
-  let clockFrame = 0;
+  const storySignal = $('#story-signal');
+  const storyComparison = $('#story-comparison');
 
   function openQuestionCard(key, text) {
     document.dispatchEvent(new CustomEvent('applay:question-card', { detail: { key, text } }));
@@ -37,124 +44,98 @@
 
   function story() {
     const choices = storyChoices[en];
-    const selected = choices[storyChoice];
-    const row = chapter === 2 ? selected.dialogue : (en ? storyEN : storyPL)[chapter];
-    all('[data-ch]').forEach((button, index) => {
-      button.setAttribute('aria-pressed', String(index === chapter));
-      button.disabled = index === 2 && !selected;
+    const currentChoice = choices[storyChoice];
+    const steps = all('.chapters li');
+    steps.forEach((step, index) => {
+      if (index === chapter) step.setAttribute('aria-current', 'step');
+      else step.removeAttribute('aria-current');
     });
+    $('.chapters').style.setProperty('--chapter', chapter);
 
-    conversation.innerHTML = [t('Firma', 'Employer'), 'Marta'].map((speaker, index) =>
-      '<article><small>' + speaker + '</small><p>' + row[index] + '</p></article>'
-    ).join('');
+    const heading = label => '<h3 class="story-step-title" tabindex="-1">' + label + '</h3>';
+    if (chapter === 0) {
+      conversation.innerHTML = '<div class="story-entry"><p>' +
+        t('Wybierzesz jedno z dwóch pytań i od razu zobaczysz, co odpowie firma.',
+          'Choose one of two questions and see the company’s response right away.') +
+        '</p><button class="cta" id="rewind" type="button" data-story-step="1">' +
+        t('Wróć do rozmowy rekrutacyjnej', 'Revisit the interview') + '</button></div>';
+    }
 
     if (chapter === 1) {
-      conversation.insertAdjacentHTML('beforeend', '<fieldset class="story-choices"><legend>' +
-        t('Jesteś Martą. O co zapytasz?', 'You’re Marta. What do you ask?') + '</legend>' +
-        choices.map((choice, index) => '<button class="choice" type="button" data-story-choice="' +
-          index + '">' + choice.question + '</button>').join('') + '</fieldset>');
-    } else {
-      conversation.insertAdjacentHTML('beforeend', '<aside><b>' +
-        row[2] + '</b>' + row[3] + '</aside>');
+      const offer = (en ? storyEN : storyPL)[1][0];
+      conversation.innerHTML = heading(t('Jesteś Martą. O co zapytasz?', 'You’re Marta. What do you ask?')) +
+        '<p class="story-offer"><b>' + t('Firma mówi:', 'The employer says:') + '</b> ' + offer + '</p>' +
+        '<div class="story-choices">' + choices.map((choice, index) =>
+          '<button class="choice" type="button" data-story-choice="' + index + '">' + choice.question + '</button>'
+        ).join('') + '</div><div class="actions story-tools"><button class="pill" type="button" data-story-step="0">' +
+        t('Wróć do wprowadzenia', 'Back to the introduction') + '</button></div>';
     }
 
     if (chapter === 2) {
-      conversation.insertAdjacentHTML('afterbegin', '<div class="story-question" tabindex="-1"><b>' +
-        t('Pytanie Marty', 'Marta’s question') + '</b><p>' + selected.question + '</p></div>');
-      conversation.insertAdjacentHTML('beforeend', '<button type="button" class="pill story-save" data-story-save>' +
-        t('Pobierz pytanie jako TXT', 'Download question as TXT') + '</button>');
-      conversation.insertAdjacentHTML('beforeend', '<button type="button" class="pill story-save" data-story-card>' +
-        t('Otwórz kartę rozmowy', 'Open interview notes') + '</button>');
+      const row = currentChoice.dialogue;
+      conversation.innerHTML = heading(t('Co odpowiedziała firma?', 'How did the employer respond?')) +
+        '<div class="story-question"><b>' + t('Twoje pytanie', 'Your question') + '</b><p>' + currentChoice.question + '</p></div>' +
+        [t('Firma', 'Employer'), 'Marta'].map((speaker, index) =>
+          '<article><small>' + speaker + '</small><p>' + row[index] + '</p></article>'
+        ).join('') +
+        '<aside><b>' + row[2] + '</b>' + row[3] + '</aside>' +
+        '<div class="actions story-tools"><button type="button" class="cta" data-story-step="1">' +
+        t('Sprawdź drugie pytanie', 'Try the other question') +
+        '</button><button type="button" class="pill" data-story-card>' +
+        t('Otwórz kartę rozmowy', 'Open interview notes') +
+        '</button><button type="button" class="pill" data-story-save>' +
+        t('Pobierz pytanie jako TXT', 'Download question as TXT') + '</button></div>';
     }
 
-    const signal = $('#story-signal');
-    signal.hidden = chapter === 0;
-    signal.dataset.outcome = chapter === 2 ? (storyChoice === 1 ? 'aligned' : 'apart') : 'pending';
-    $('#story-signal-label').textContent = chapter === 2 ? selected.signal :
-      t('Dwie perspektywy przed pytaniem', 'Two perspectives before the question');
-    rewind.hidden = chapter === 1;
-    $('#story-comparison').hidden = chapter !== 2;
-    rewind.textContent = chapter === 2 ? t('Wypróbuj drugie pytanie', 'Try the other question') :
-      t('Wróć do dnia zero', 'Go back to day zero');
+    storySignal.hidden = chapter !== 2;
+    storySignal.dataset.outcome = storyChoice === 1 ? 'aligned' : 'apart';
+    $('#story-signal-label').textContent = chapter === 2 ? currentChoice.signal : '';
+    storyComparison.hidden = chapter !== 2;
+    if (chapter !== 2) storyComparison.open = false;
   }
+
   function changeChapter(next) {
     if (next === chapter) return;
-    const from = chapter;
-    const direction = next === 1 ? -1 : 1;
-    cancelAnimationFrame(clockFrame);
-    storyClock.textContent = next === 0 ? '87' : '00';
     chapter = next;
     story();
-    $('.chapters').style.setProperty('--chapter', chapter);
+    const focusTarget = conversation.querySelector('.story-step-title, #rewind');
+    focusTarget.focus({ preventScroll: true });
+    focusTarget.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     if (!storyMotion.matches) return;
 
-    if (from === 0 && next === 1) {
-      const start = performance.now();
-      storyClock.textContent = '87';
-      const tick = time => {
-        const progress = Math.min(1, (time - start) / 850);
-        storyClock.textContent = String(Math.ceil(87 * (1 - progress))).padStart(2, '0');
-        if (progress < 1) clockFrame = requestAnimationFrame(tick);
-      };
-      clockFrame = requestAnimationFrame(tick);
-
-      all('.rewind-bead').forEach((bead, index) => {
-        const startOffset = index === 0 ? 75 : 25;
-        bead.animate([
-          { opacity: 0, offsetDistance: startOffset + '%' },
-          { opacity: 1, offset: .18 },
-          { opacity: 0, offsetDistance: (startOffset - 65) + '%' }
-        ], { duration: 850, easing: 'ease-out' });
-      });
-    }
-
-    if (next === 2) {
-      $('.signal-orbits').animate(
-        [{ scale: 1 }, { scale: 1.09, offset: .56 }, { scale: 1 }],
-        { duration: 900, easing: 'ease-in-out' }
-      );
-    }
-
-    const panels = [...$('#conversation').children];
-    panels.forEach((panel, index) => {
-      panel.animate([
-        { opacity: 0.55, transform: 'translateX(' + direction * 12 + 'px)' },
-        { opacity: 1, transform: 'translateX(0)' }
-      ], { duration: 360, delay: index * 45, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' });
-    });
-    $('.story-glint').getAnimations().forEach(animation => animation.cancel());
-    $('.story-glint').animate([
+    const glint = $('.story-glint');
+    glint.getAnimations().forEach(animation => animation.cancel());
+    glint.animate([
       { opacity: 0, transform: 'translateX(-22%)' },
-      { opacity: 0.72, offset: 0.3 },
+      { opacity: 0.62, offset: 0.3 },
       { opacity: 0, transform: 'translateX(24%)' }
-    ], { duration: 820, easing: 'ease-out' });
+    ], { duration: 720, easing: 'ease-out' });
   }
 
-  all('[data-ch]').forEach((button, index) => {
-    button.addEventListener('click', () => changeChapter(index));
-  });
-  rewind.addEventListener('click', () => {
-    changeChapter(1);
-    conversation.querySelector('[data-story-choice]').focus({ preventScroll: true });
-    $('#story-signal').scrollIntoView({ block: 'nearest' });
-  });
-  conversation.addEventListener('click', (event) => {
+  conversation.addEventListener('click', event => {
+    const step = event.target.closest('[data-story-step]');
+    if (step) {
+      changeChapter(Number(step.dataset.storyStep));
+      return;
+    }
+
     const question = event.target.closest('[data-story-choice]');
     if (question) {
       storyChoice = Number(question.dataset.storyChoice);
       changeChapter(2);
-      conversation.querySelector('.story-question').focus({ preventScroll: true });
-      $('#story-signal').scrollIntoView({ block: 'nearest' });
       return;
     }
+
     if (event.target.closest('[data-story-save]')) {
       download(storyChoices[en][storyChoice].question + '\n',
         t('APPLAY-pytanie-na-rozmowe.txt', 'APPLAY-interview-question.txt'));
     }
     if (event.target.closest('[data-story-card]')) {
-      openQuestionCard('day-87-' + storyChoice, storyChoices[en][storyChoice].question);
+      openQuestionCard('marta-' + storyChoice, storyChoices[en][storyChoice].question);
     }
   });
+
+
   const mobile=$('.mobileNav');mobile.addEventListener('click',e=>{if(e.target.closest('a'))mobile.open=false});
   document.addEventListener('click',e=>{if(!mobile.contains(e.target))mobile.open=false});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')mobile.open=false});
@@ -164,7 +145,12 @@
   document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false;const b=e.target.closest('button');if(!b)return;
   if(b.dataset.visual!=null){theme=+b.dataset.visual;applyTheme();menu.open=false;menu.querySelector('summary').focus({preventScroll:true})}
   if(b.dataset.act){mode=b.dataset.act;dlg.showModal();render()}});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false});
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !menu.open) return;
+    const restoreFocus = menu.contains(document.activeElement);
+    menu.open = false;
+    if (restoreFocus) menu.querySelector('summary').focus({ preventScroll: true });
+  });
   $('.close').onclick=()=>dlg.close();
   dlg.addEventListener('click',e=>{if(e.target===dlg){let q=dlg.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)dlg.close()}});
   const btn=(key,txt,cl='pill')=>'<button data-do="'+key+'" class="'+cl+'">'+txt+'</button>';

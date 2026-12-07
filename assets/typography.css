@@ -11,8 +11,8 @@
   --type-display: clamp(2.125rem, 5.7cqw, 5rem);
   --type-section: clamp(1.875rem, 3.8cqw, 3.75rem);
   --type-card: clamp(1.25rem, 2cqw, 1.75rem);
-  --type-text: clamp(1rem, 1.45cqw, 1.1875rem);
-  --type-ui: .875rem;
+  --type-text: clamp(1.0625rem, 1.5cqw, 1.1875rem);
+  --type-ui: .9375rem;
   --type-caption: .8125rem;
   font: 400 var(--type-text)/1.6 var(--font-site);
 }

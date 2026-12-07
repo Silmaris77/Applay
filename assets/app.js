@@ -16,6 +16,7 @@
   function prefs(){
   applyTheme();
   document.documentElement.lang=en?'en':'pl';app.lang=document.documentElement.lang;
+  $('header nav').setAttribute('aria-label', t('Menu główne', 'Main navigation'));
   all('[data-en]').forEach(n=>n.innerHTML=en?n.dataset.en:n.dataset.pl);
   $('#language').textContent=en?'PL':'EN';story();$('.close').ariaLabel=t('Zamknij','Close');
   $('[data-card-close]').ariaLabel=t('Zamknij kartę','Close notes');

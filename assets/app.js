@@ -8,19 +8,31 @@
   all('[data-en]').forEach(n=>n.dataset.pl=n.innerHTML);
   all('.looks img,[data-pic]').forEach((n,i)=>n.src=all('.plate img')[n.dataset.pic??i].src);
   all('a[href^="https"]').forEach(n=>{n.target='_blank';n.rel='noopener noreferrer'});
-  function prefs(){
+  function applyTheme() {
   app.dataset.look=theme;app.style.setProperty('--ice',['#abd9ff','#ffca99','#82e2ff'][theme]);
   all('[data-visual]').forEach((n,i)=>n.setAttribute('aria-pressed',String(i===theme)));
+  try { localStorage.setItem('applay.look', theme); } catch {}
+  }
+  function prefs(){
+  applyTheme();
   document.documentElement.lang=en?'en':'pl';app.lang=document.documentElement.lang;
   all('[data-en]').forEach(n=>n.innerHTML=en?n.dataset.en:n.dataset.pl);
   $('#language').textContent=en?'PL':'EN';story();$('.close').ariaLabel=t('Zamknij','Close');
-  try{localStorage.setItem('applay.lang',en?'en':'pl');localStorage.setItem('applay.look',theme)}catch{}
+  $('[data-card-close]').ariaLabel=t('Zamknij kartę','Close notes');
+  try{localStorage.setItem('applay.lang',en?'en':'pl')}catch{}
   }
   let chapter = 0;
   let storyChoice = null;
   const conversation = $('#conversation');
   const storySection = $('#dzien87');
   const rewind = $('#rewind');
+  const storyMotion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const storyClock = $('.story-clock');
+  let clockFrame = 0;
+
+  function openQuestionCard(key, text) {
+    document.dispatchEvent(new CustomEvent('applay:question-card', { detail: { key, text } }));
+  }
 
   function story() {
     const choices = storyChoices[en];
@@ -50,6 +62,8 @@
         t('Pytanie Marty', 'Marta’s question') + '</b><p>' + selected.question + '</p></div>');
       conversation.insertAdjacentHTML('beforeend', '<button type="button" class="pill story-save" data-story-save>' +
         t('Pobierz pytanie jako TXT', 'Download question as TXT') + '</button>');
+      conversation.insertAdjacentHTML('beforeend', '<button type="button" class="pill story-save" data-story-card>' +
+        t('Otwórz kartę rozmowy', 'Open interview notes') + '</button>');
     }
 
     const signal = $('#story-signal');
@@ -64,11 +78,41 @@
   }
   function changeChapter(next) {
     if (next === chapter) return;
+    const from = chapter;
     const direction = next === 1 ? -1 : 1;
+    cancelAnimationFrame(clockFrame);
+    storyClock.textContent = next === 0 ? '87' : '00';
     chapter = next;
     story();
     $('.chapters').style.setProperty('--chapter', chapter);
-    if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+    if (!storyMotion.matches) return;
+
+    if (from === 0 && next === 1) {
+      const start = performance.now();
+      storyClock.textContent = '87';
+      const tick = time => {
+        const progress = Math.min(1, (time - start) / 850);
+        storyClock.textContent = String(Math.ceil(87 * (1 - progress))).padStart(2, '0');
+        if (progress < 1) clockFrame = requestAnimationFrame(tick);
+      };
+      clockFrame = requestAnimationFrame(tick);
+
+      all('.rewind-bead').forEach((bead, index) => {
+        const startOffset = index === 0 ? 75 : 25;
+        bead.animate([
+          { opacity: 0, offsetDistance: startOffset + '%' },
+          { opacity: 1, offset: .18 },
+          { opacity: 0, offsetDistance: (startOffset - 65) + '%' }
+        ], { duration: 850, easing: 'ease-out' });
+      });
+    }
+
+    if (next === 2) {
+      $('.signal-orbits').animate(
+        [{ scale: 1 }, { scale: 1.09, offset: .56 }, { scale: 1 }],
+        { duration: 900, easing: 'ease-in-out' }
+      );
+    }
 
     const panels = [...$('#conversation').children];
     panels.forEach((panel, index) => {
@@ -91,7 +135,7 @@
   rewind.addEventListener('click', () => {
     changeChapter(1);
     conversation.querySelector('[data-story-choice]').focus({ preventScroll: true });
-    conversation.scrollIntoView({ block: 'nearest' });
+    $('#story-signal').scrollIntoView({ block: 'nearest' });
   });
   conversation.addEventListener('click', (event) => {
     const question = event.target.closest('[data-story-choice]');
@@ -106,6 +150,9 @@
       download(storyChoices[en][storyChoice].question + '\n',
         t('APPLAY-pytanie-na-rozmowe.txt', 'APPLAY-interview-question.txt'));
     }
+    if (event.target.closest('[data-story-card]')) {
+      openQuestionCard('day-87-' + storyChoice, storyChoices[en][storyChoice].question);
+    }
   });
   const mobile=$('.mobileNav');mobile.addEventListener('click',e=>{if(e.target.closest('a'))mobile.open=false});
   document.addEventListener('click',e=>{if(!mobile.contains(e.target))mobile.open=false});
@@ -114,7 +161,7 @@
   const download=(v,name)=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff',v],{type:'text/plain;charset=utf-8'}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
   prefs();$('#language').onclick=()=>{en=1-en;prefs()};
   document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false;const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.visual!=null){theme=+b.dataset.visual;prefs();menu.open=false;menu.querySelector('summary').focus({preventScroll:true})}
+  if(b.dataset.visual!=null){theme=+b.dataset.visual;applyTheme();menu.open=false;menu.querySelector('summary').focus({preventScroll:true})}
   if(b.dataset.act){mode=b.dataset.act;dlg.showModal();render()}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false});
   $('.close').onclick=()=>dlg.close();
@@ -122,7 +169,8 @@
   const btn=(key,txt,cl='pill')=>'<button data-do="'+key+'" class="'+cl+'">'+txt+'</button>';
   const title=(name,head)=>'<div class="micro">'+name+'</div><h2 id="title">'+head+'</h2>';
   const emailLink=()=>mode==='note'?'<a id="email-draft" class="pill" href="mailto:krajewski@applay.pl">'+t('Otwórz w poczcie','Open in email')+'</a>':'';
-  const copy=()=>'<textarea id="message" aria-label="'+t('Treść wiadomości','Message')+'"></textarea><small>'+(mode==='play'?t('Edytuj listę i pobierz ją przed rozmową.','Edit and download your questions before the interview.'):t('Otwórz szkic w programie pocztowym albo skopiuj tekst do LinkedIn.','Open the draft in your email app or copy the text to LinkedIn.'))+'</small><div class="actions">'+btn('copy',t('Kopiuj tekst','Copy text'),'cta')+btn('save',t('Pobierz TXT','Download TXT'))+emailLink()+'</div><small role="status" id="status"></small>';
+  const interviewCardButton=()=>mode==='play'?btn('card',t('Otwórz kartę rozmowy','Open interview notes')):'';
+  const copy=()=>'<textarea id="message" aria-label="'+t('Treść wiadomości','Message')+'"></textarea><small>'+(mode==='play'?t('Edytuj listę i pobierz ją przed rozmową.','Edit and download your questions before the interview.'):t('Otwórz szkic w programie pocztowym albo skopiuj tekst do LinkedIn.','Open the draft in your email app or copy the text to LinkedIn.'))+'</small><div class="actions">'+btn('copy',t('Kopiuj tekst','Copy text'),'cta')+btn('save',t('Pobierz TXT','Download TXT'))+emailLink()+interviewCardButton()+'</div><small role="status" id="status"></small>';
   const labels=()=>[t('Czego potrzebujesz?','What do you need?'),t('Co ma się wydarzyć i do kiedy?','What needs to happen and by when?'),t('Co dziś stoi na przeszkodzie?','What is getting in the way?')];
   function render(){
   let z='',value='',q=questions[en],n=answers.length,ds=dialogues[en];
@@ -152,6 +200,7 @@
   if(k==='toBrief'){mode='brief';fields=[questions[en][0][1+answers[0]]+' · '+questions[en][1][1+answers[1]],questions[en][4][1+answers[4]]+' — '+questions[en][3][1+answers[3]],questions[en][2][1+answers[2]]]}
   if(/^p[01]$/.test(k)){if(picks[scene]!==+k[1])plan=null;picks[scene]=+k[1]}if(k==='next')scene++;if(k==='prev')scene--;if(k==='replay'){scene=0;picks=[];plan=null}
   if(k==='edit')mode='brief';if(k==='build'){if(!fields.some(x=>x.trim())){$('#status').textContent=t('Wpisz odpowiedź na przynajmniej jedno pytanie.','Please answer at least one question.');return}draft=t('Cześć Jakub, chcę porozmawiać o rekrutacji.','Hi Jakub, I’d like to discuss hiring.')+'\n\n'+fields.map((x,i)=>x.trim()?labels()[i]+'\n'+x.trim():'').filter(Boolean).join('\n\n');mode='note';fromBrief=true}
+  if(k==='card'){openQuestionCard('interview-'+picks.join('-'),$('#message').value);return}
   if(k==='save'){let v=$('#message').value;if(!v.trim()){$('#message').focus();return}download(v,mode==='play'?'APPLAY-'+t('pytania','questions')+'.txt':'APPLAY-'+t('wiadomosc','message')+'.txt');return}
   if(k==='copy'){let m=$('#message');if(!m.value.trim()){m.focus();return}m.select();try{await navigator.clipboard.writeText(m.value);$('#status').textContent=t('Tekst skopiowany.','Text copied.')}catch{$('#status').textContent=t('Tekst jest zaznaczony. Użyj opcji Kopiuj.','Text selected. Use Copy.')}return}render()};
 })();

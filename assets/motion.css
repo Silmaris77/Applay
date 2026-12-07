@@ -258,7 +258,7 @@
   transition: opacity .25s ease;
 }
 .apx [data-outcome="aligned"] .signal-meeting { opacity: 1; transition-delay: .6s; }
-.apx .story-signal figcaption { color: #e9f1fb; font-size: 15px; }
+.apx .story-signal figcaption { color: #e9f1fb;  }
 .apx .story-choices, .apx .story-question, .apx .story-save { grid-column: 1 / -1; }
 .apx .story-choices {
   min-width: 0;
@@ -272,7 +272,7 @@
 .apx .story-choices legend { padding: 0 0 12px; color: var(--ice); }
 .apx .story-choices .choice { text-align: left; min-height: 48px; border-radius: 10px; }
 .apx .story-question b { color: var(--ice); display: block; margin-bottom: 6px; }
-.apx #conversation .story-question p { font: inherit; margin: 0; }
+.apx #conversation .story-question p {  margin: 0; }
 .apx .story-save { justify-self: start; }
 
 @media (prefers-reduced-motion: reduce) {

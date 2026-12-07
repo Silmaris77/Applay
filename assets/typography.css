@@ -1,0 +1,63 @@
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/plus-jakarta-sans.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+.apx {
+  --font-site: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+  --type-display: clamp(2.125rem, 5.7cqw, 5rem);
+  --type-section: clamp(1.875rem, 3.8cqw, 3.75rem);
+  --type-card: clamp(1.25rem, 2cqw, 1.75rem);
+  --type-text: clamp(1rem, 1.45cqw, 1.1875rem);
+  --type-ui: .875rem;
+  --type-caption: .8125rem;
+  font: 400 var(--type-text)/1.6 var(--font-site);
+}
+
+.apx em { font-style: normal; }
+.apx :is(h1, h2, h3, .door strong) {
+  font-weight: 650;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.apx h1 { font-size: var(--type-display); line-height: 1.06; }
+.apx h2 { font-size: var(--type-section); line-height: 1.13; }
+.apx :is(h3, .door strong, dialog h2) { font-size: var(--type-card); line-height: 1.25; }
+
+.apx :is(button, input, select, textarea) { font: inherit; }
+.apx :is(a, summary) { font-family: inherit; }
+.apx :is(button, .cta, .pill, header nav, .quick, footer, .door .go) {
+  font-size: var(--type-ui);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.apx :is(p, .desc, dialog label, dialog .choice, textarea, .story-choices .choice, .faq summary, .sample summary) {
+  font-size: var(--type-text);
+  line-height: 1.6;
+}
+.apx textarea { font-size: max(1rem, var(--type-text)); }
+.apx :is(.faq summary, .sample summary) { font-weight: 600; }
+
+.apx :is(.micro, .door .tag, #conversation small, .post-topic, .date, figcaption, dialog small) {
+  font-size: var(--type-caption);
+  font-weight: 600;
+  line-height: 1.45;
+}
+.apx :is(.micro, .door .tag, #conversation small) {
+  text-transform: uppercase;
+  letter-spacing: .045em;
+}
+.apx :is(.date, figcaption, dialog small) { font-weight: 400; }
+.apx :is(b, strong) { font-weight: 650; }
+.apx .close, .apx :is(.faq, .sample) summary::after { font-size: 1.5rem; line-height: 1; }
+
+@container (width <= 490px) {
+  .apx header nav, .apx header nav :is(button, .pill) { font-size: var(--type-caption); }
+}
+
+@container (width <= 475px) {
+  .apx .theme summary { font-size: 0; }
+}

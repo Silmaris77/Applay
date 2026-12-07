@@ -58,6 +58,7 @@
     $('#story-signal-label').textContent = chapter === 2 ? selected.signal :
       t('Dwie perspektywy przed pytaniem', 'Two perspectives before the question');
     rewind.hidden = chapter === 1;
+    $('#story-comparison').hidden = chapter !== 2;
     rewind.textContent = chapter === 2 ? t('Wypróbuj drugie pytanie', 'Try the other question') :
       t('Wróć do dnia zero', 'Go back to day zero');
   }

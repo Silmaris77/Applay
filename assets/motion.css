@@ -77,6 +77,26 @@
   box-shadow: 0 0 10px 1px var(--orbit-color);
 }
 
+.apx .orbit-art.scenario-art {
+  position: relative;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  background: #0a1626;
+  mask-image: linear-gradient(black 80%, transparent);
+}
+.apx .scenario-art::before,
+.apx .scenario-art::after { display: none; }
+.apx .scenario-art img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.apx .scenario-art span { opacity: .65; }
+
 .apx .story {
   isolation: isolate;
   overflow: clip;
@@ -155,7 +175,7 @@
 @container (590px <= width <= 900px) {
   .apx .sim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .apx .sim-grid article:last-child { grid-column: 1 / -1; }
-  .apx .sim-grid article:last-child .orbit-art { height: 106px; }
+  .apx .sim-grid article:last-child .orbit-art { max-height: 220px; }
 }
 
 @container (width < 590px) {

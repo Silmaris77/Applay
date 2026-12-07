@@ -88,14 +88,14 @@
 }
 .apx .manifest figure, .apx .manifest blockquote { margin: 0; }
 .apx .manifest blockquote { border-inline-start: 2px solid var(--ice); padding-inline-start: clamp(16px, 3cqw, 40px); }
-.apx .manifest blockquote p { font-family: Georgia, serif; color: #eef4fa; font-size: clamp(18px, 2cqw, 26px); }
+.apx .manifest blockquote p { font-family: var(--font-site); color: #eef4fa; font-size: clamp(18px, 2cqw, 26px); }
 .apx .manifest figcaption { color: #bbcadb; margin: 22px 0 0; font-size: 14px; }
 .apx .simulator { background: radial-gradient(ellipse at 74% 100%, #15334a, transparent 75%), #090e18; }
 .apx .sim-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
 .apx .sim-grid article { display: flex; align-items: flex-start; flex-direction: column; border: 1px solid #536a85; border-radius: 16px; padding: 22px; background: #0e1927; }
 .apx .sim-grid article:last-child { background: linear-gradient(140deg, #253145, #101c2a); }
 .apx .sim-grid article :is(button,a) { margin-top: auto; display: inline-flex; align-items: center; }
-.apx .space .space-tagline { color: #fff; font-family: Georgia, serif; font-size: clamp(19px, 2cqw, 27px); }
+.apx .space .space-tagline { color: #fff; font-family: var(--font-site); font-size: clamp(19px, 2cqw, 27px); }
 @container (width <= 760px) {
   .apx .manifest, .apx .sim-grid { grid-template-columns: 1fr; }
   .apx .manifest h2 { margin-bottom: 0; }

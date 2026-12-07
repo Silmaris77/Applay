@@ -16,15 +16,54 @@
   $('#language').textContent=en?'PL':'EN';story();$('.close').ariaLabel=t('Zamknij','Close');
   try{localStorage.setItem('applay.lang',en?'en':'pl');localStorage.setItem('applay.look',theme)}catch{}
   }
-  let chapter=0;
-  function story(){
-  const row=(en?storyEN:storyPL)[chapter];
-  all('[data-ch]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chapter)));
-  $('#conversation').innerHTML=[t('Firma','Employer'),'Marta'].map((x,i)=>'<article><small>'+x+'</small><p>'+row[i]+'</p></article>').join('')+'<aside><b>'+row[2]+'</b>'+row[3]+'</aside>';
-  $('#rewind').textContent=[t('Wróć do dnia zero','Go back to day zero'),t('Zadaj brakujące pytanie','Ask the missing question'),t('Zobacz historię ponownie','Replay the story')][chapter]}
+  let chapter = 0;
+  let storyChoice = null;
+  const conversation = $('#conversation');
+  const storySection = $('#dzien87');
+  const rewind = $('#rewind');
+
+  function story() {
+    const choices = storyChoices[en];
+    const selected = choices[storyChoice];
+    const row = chapter === 2 ? selected.dialogue : (en ? storyEN : storyPL)[chapter];
+    all('[data-ch]').forEach((button, index) => {
+      button.setAttribute('aria-pressed', String(index === chapter));
+      button.disabled = index === 2 && !selected;
+    });
+
+    conversation.innerHTML = [t('Firma', 'Employer'), 'Marta'].map((speaker, index) =>
+      '<article><small>' + speaker + '</small><p>' + row[index] + '</p></article>'
+    ).join('');
+
+    if (chapter === 1) {
+      conversation.insertAdjacentHTML('beforeend', '<fieldset class="story-choices"><legend>' +
+        t('Jesteś Martą. O co zapytasz?', 'You’re Marta. What do you ask?') + '</legend>' +
+        choices.map((choice, index) => '<button class="choice" type="button" data-story-choice="' +
+          index + '">' + choice.question + '</button>').join('') + '</fieldset>');
+    } else {
+      conversation.insertAdjacentHTML('beforeend', '<aside><b>' +
+        row[2] + '</b>' + row[3] + '</aside>');
+    }
+
+    if (chapter === 2) {
+      conversation.insertAdjacentHTML('afterbegin', '<div class="story-question" tabindex="-1"><b>' +
+        t('Pytanie Marty', 'Marta’s question') + '</b><p>' + selected.question + '</p></div>');
+      conversation.insertAdjacentHTML('beforeend', '<button type="button" class="pill story-save" data-story-save>' +
+        t('Pobierz pytanie jako TXT', 'Download question as TXT') + '</button>');
+    }
+
+    const signal = $('#story-signal');
+    signal.hidden = chapter === 0;
+    signal.dataset.outcome = chapter === 2 ? (storyChoice === 1 ? 'aligned' : 'apart') : 'pending';
+    $('#story-signal-label').textContent = chapter === 2 ? selected.signal :
+      t('Dwie perspektywy przed pytaniem', 'Two perspectives before the question');
+    rewind.hidden = chapter === 1;
+    rewind.textContent = chapter === 2 ? t('Wypróbuj drugie pytanie', 'Try the other question') :
+      t('Wróć do dnia zero', 'Go back to day zero');
+  }
   function changeChapter(next) {
     if (next === chapter) return;
-    const direction = next > chapter ? 1 : -1;
+    const direction = next === 1 ? -1 : 1;
     chapter = next;
     story();
     $('.chapters').style.setProperty('--chapter', chapter);
@@ -48,9 +87,24 @@
   all('[data-ch]').forEach((button, index) => {
     button.addEventListener('click', () => changeChapter(index));
   });
-  $('#rewind').addEventListener('click', () => {
-    changeChapter((chapter + 1) % 3);
-    if ($('.chapters').getBoundingClientRect().top < 70) $('.chapters').scrollIntoView({ block: 'start' });
+  rewind.addEventListener('click', () => {
+    changeChapter(1);
+    conversation.querySelector('[data-story-choice]').focus({ preventScroll: true });
+    conversation.scrollIntoView({ block: 'nearest' });
+  });
+  conversation.addEventListener('click', (event) => {
+    const question = event.target.closest('[data-story-choice]');
+    if (question) {
+      storyChoice = Number(question.dataset.storyChoice);
+      changeChapter(2);
+      conversation.querySelector('.story-question').focus({ preventScroll: true });
+      $('#story-signal').scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (event.target.closest('[data-story-save]')) {
+      download(storyChoices[en][storyChoice].question + '\n',
+        t('APPLAY-pytanie-na-rozmowe.txt', 'APPLAY-interview-question.txt'));
+    }
   });
   const mobile=$('.mobileNav');mobile.addEventListener('click',e=>{if(e.target.closest('a'))mobile.open=false});
   document.addEventListener('click',e=>{if(!mobile.contains(e.target))mobile.open=false});

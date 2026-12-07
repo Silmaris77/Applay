@@ -14,3 +14,40 @@ const storyEN=[
 ['“We gave Marta a team. We expected her to grow sales with the people we already had.”','“I joined to build a team. Only after signing did I learn there was no hiring budget this year.”','Where did expectations diverge?','The company meant leading an existing team. Marta heard permission to hire.'],
 ['“You’ll have your own team and plenty of freedom.”','“Great. I chose my team in my last role and I’d love to do that again.”','The missing question','If I find two great people in month one, can I make them offers? Who approves the cost?'],
 ['“Hiring is frozen until year-end. You can reassign accounts. In January the board will consider two new positions.”','“Those hires are essential for me. Let’s talk again once the board has decided.”','What changed?','Both sides can wait for a budget decision. Marta knows what the company can promise today and the company knows what would need to change.']];
+
+const storyChoices = [
+  [
+    {
+      question: 'Czy będę mieć swobodę w budowaniu zespołu?',
+      dialogue: [
+        '„Tak. Będziesz samodzielnie ustalać priorytety i dzielić klientów między ludzi”.',
+        '„Skoro dostanę taką swobodę, zakładam, że będę mogła też dobrać ludzi do zespołu”.',
+        'Nadal brakuje ustalenia',
+        'Firma mówi o swobodzie zarządzania obecnym zespołem. Marta nadal zakłada, że może zatrudniać. O budżecie i prawie do składania ofert jeszcze nie rozmawiały.'
+      ],
+      signal: 'Dwa znaczenia „własnego zespołu”'
+    },
+    {
+      question: 'Jeśli znajdę dwie osoby w pierwszym miesiącu, kto zatwierdzi etaty i kiedy mogę złożyć oferty?',
+      dialogue: storyPL[2],
+      signal: 'Decyzja o budżecie'
+    }
+  ],
+  [
+    {
+      question: 'Will I have the freedom to build my own team?',
+      dialogue: [
+        '“Yes. You can set priorities and assign accounts as you see fit.”',
+        '“With that freedom, I assume I’ll be able to choose who joins the team as well.”',
+        'What still needs to be agreed',
+        'The employer is talking about managing the existing team. Marta still assumes she can hire. They haven’t discussed the budget or who can make offers.'
+      ],
+      signal: 'Two meanings of “your own team”'
+    },
+    {
+      question: 'If I find two people in my first month, who approves the headcount and when can I make offers?',
+      dialogue: storyEN[2],
+      signal: 'Budget decision'
+    }
+  ]
+];

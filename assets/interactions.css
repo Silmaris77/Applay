@@ -1,0 +1,67 @@
+.apx .reading-progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  transform: scaleX(var(--reading, 0));
+  transform-origin: left center;
+  background: linear-gradient(90deg, #7fcfff, var(--ice));
+  pointer-events: none;
+}
+
+.apx header nav a[aria-current="location"] {
+  color: var(--ice);
+  text-decoration: underline;
+  text-underline-offset: .4em;
+  text-decoration-thickness: 1px;
+}
+
+.apx :is(.door, .method article, .sim-grid article, .post-card, .reviews-grid article) {
+  position: relative;
+}
+
+.apx :is(.door, .method article, .sim-grid article, .post-card, .reviews-grid article)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 180px 100px at var(--spot-x, 50%) var(--spot-y, 45%), #a7d7ff21, transparent 90%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .24s ease;
+}
+.apx .door.warm::after, .apx .sim-grid article:nth-child(2)::after {
+  background: radial-gradient(ellipse 180px 100px at var(--spot-x, 50%) var(--spot-y, 45%), #ffc39526, transparent 90%);
+}
+.apx :is(.door, .sim-grid article):focus-within::after { opacity: 1; }
+.apx :is(.sample summary, .faq summary):focus-visible { color: var(--ice); }
+.apx .faq details[open] > summary { color: var(--ice); }
+
+@media (hover: hover) and (pointer: fine) {
+  .apx :is(.door, .method article, .sim-grid article, .post-card, .reviews-grid article):hover::after { opacity: 1; }
+  .apx :is(.method article, .post-card, .reviews-grid article) {
+    transition: border-color .24s ease, box-shadow .24s ease;
+  }
+  .apx :is(.method article, .post-card, .reviews-grid article):hover {
+    border-color: #9dc5e88f;
+    box-shadow: 0 7px 22px #0003;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .apx .faq details[open] > p { animation: applay-answer-in .23s ease-out both; }
+}
+@keyframes applay-answer-in {
+  from { opacity: .5; translate: 0 -4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@container (620px <= width <= 900px) {
+  .apx #praca .method, .apx #linkedin .post-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .apx #praca .method article:last-child { grid-column: 1 / -1; }
+  .apx #praca .method article:last-child p { max-width: 64ch; }
+  .apx #linkedin .post-grid .post-card:first-child { grid-column: 1 / -1; }
+}
+@container (width < 620px) {
+  .apx #linkedin .post-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .apx #linkedin .post-grid .post-card:first-child { grid-column: auto; }
+}

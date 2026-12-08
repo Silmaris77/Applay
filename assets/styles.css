@@ -122,7 +122,7 @@
 .apx.orbit .home .intro{margin:0;max-width:min(42cqw,440px);color:#edf2fb}
 .apx[data-look="1"] .lead{background:radial-gradient(ellipse 32% 48% at center,#0008,transparent)}
 .apx[data-look="0"] .lead{justify-content:flex-start;padding-top:4cqw}
-.apx[data-look="0"] .plate img{top:2cqw}
+.apx[data-look="0"] .plate img:first-of-type{top:clamp(-100px,-5.7cqw,-36px)}
 .apx[data-look="0"] .home h1{margin:13px 0}
 .apx[data-look="0"] .home h1 em{color:#c6e5ff}
 .apx[data-look="0"] .home .intro{max-width:56cqw}

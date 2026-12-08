@@ -83,8 +83,7 @@
         t('Sprawdź drugie pytanie', 'Try the other question') +
         '</button><button type="button" class="pill" data-story-card>' +
         t('Otwórz kartę rozmowy', 'Open interview notes') +
-        '</button><button type="button" class="pill" data-story-save>' +
-        t('Pobierz pytanie jako TXT', 'Download question as TXT') + '</button></div>';
+        '</button></div>';
     }
 
     storySignal.hidden = chapter !== 2;
@@ -126,10 +125,6 @@
       return;
     }
 
-    if (event.target.closest('[data-story-save]')) {
-      download(storyChoices[en][storyChoice].question + '\n',
-        t('APPLAY-pytanie-na-rozmowe.txt', 'APPLAY-interview-question.txt'));
-    }
     if (event.target.closest('[data-story-card]')) {
       openQuestionCard('marta-' + storyChoice, storyChoices[en][storyChoice].question);
     }

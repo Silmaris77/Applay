@@ -60,7 +60,7 @@
 @container (width <= 700px) {
   .apx .plate { height: 62cqw; mask-image: linear-gradient(black 55%, transparent 98%); }
   .apx[data-look] .home .lead .micro { margin-top: clamp(97px, 38cqw, 228px); }
-  .apx[data-look="0"] .plate img:first-of-type { top: -19cqw; width: 112%; left: -6%; }
+  .apx[data-look="0"] .plate img:first-of-type { top: -21.5cqw; width: 112%; left: -6%; }
   .apx[data-look="1"] .plate img:nth-of-type(2) { width: 110%; left: -5%; top: -3cqw; }
   .apx[data-look="2"] .plate img:nth-of-type(3) { width: 109%; left: -31%; top: -3cqw; }
   .apx #conversation article:first-of-type { margin-inline-end: min(5%, 25px); }
